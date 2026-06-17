@@ -149,6 +149,10 @@ export interface Comment {
   user: User;
   content: string;
   createdAt: Date;
+  parentId?: string;
+  replyToUserId?: string;
+  replyToUsername?: string;
+  deleted?: boolean;
 }
 
 export interface GameState {

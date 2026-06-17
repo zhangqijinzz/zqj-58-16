@@ -1,17 +1,20 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   Play,
   Heart,
   Download,
-  User,
   MessageSquare,
   Send,
   ThumbsUp,
   Eye,
   Activity,
   Star,
+  ChevronDown,
+  ChevronUp,
+  CornerDownRight,
+  Trash2,
 } from 'lucide-react';
 import { useAppStore } from '../store';
 import { DifficultyBadge } from '../components/DifficultyBadge';
@@ -39,6 +42,86 @@ const mockComments: Comment[] = [
     createdAt: new Date('2024-06-15T10:30:00'),
   },
   {
+    id: 'comment-001-reply-1',
+    chartId: 'chart-001',
+    userId: 'user-011',
+    user: {
+      id: 'user-011',
+      username: '节奏小白',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=newbie',
+      bio: '',
+      experience: 2000,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '同感！我第一次玩的时候也被震撼到了，极光效果配合震动真的绝了',
+    createdAt: new Date('2024-06-15T11:00:00'),
+    parentId: 'comment-001',
+    replyToUserId: 'user-010',
+    replyToUsername: '极光追梦人',
+  },
+  {
+    id: 'comment-001-reply-2',
+    chartId: 'chart-001',
+    userId: 'user-012',
+    user: {
+      id: 'user-012',
+      username: '振动大师',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=master',
+      bio: '',
+      experience: 20000,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '有没有试过把震动强度调高？体验会更沉浸',
+    createdAt: new Date('2024-06-15T12:30:00'),
+    parentId: 'comment-001',
+    replyToUserId: 'user-010',
+    replyToUsername: '极光追梦人',
+  },
+  {
+    id: 'comment-001-reply-3',
+    chartId: 'chart-001',
+    userId: 'user-010',
+    user: {
+      id: 'user-010',
+      username: '极光追梦人',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=dreamer',
+      bio: '',
+      experience: 5000,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '调高了试了一下，确实更有感觉了！感谢建议',
+    createdAt: new Date('2024-06-15T14:00:00'),
+    parentId: 'comment-001',
+    replyToUserId: 'user-012',
+    replyToUsername: '振动大师',
+  },
+  {
+    id: 'comment-001-reply-4',
+    chartId: 'chart-001',
+    userId: 'user-011',
+    user: {
+      id: 'user-011',
+      username: '节奏小白',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=newbie',
+      bio: '',
+      experience: 2000,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '我也试试调高震动强度！',
+    createdAt: new Date('2024-06-15T15:00:00'),
+    parentId: 'comment-001',
+    replyToUserId: 'user-012',
+    replyToUsername: '振动大师',
+  },
+  {
     id: 'comment-002',
     chartId: 'chart-001',
     userId: 'user-011',
@@ -54,6 +137,26 @@ const mockComments: Comment[] = [
     },
     content: '作为入门玩家，这个谱面的难度刚好，不会太简单无聊，也不会太难挫败。视觉效果真的很惊艳！',
     createdAt: new Date('2024-06-14T15:20:00'),
+  },
+  {
+    id: 'comment-002-reply-1',
+    chartId: 'chart-001',
+    userId: 'user-012',
+    user: {
+      id: 'user-012',
+      username: '振动大师',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=master',
+      bio: '',
+      experience: 20000,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '入门推荐！我也是从这个谱面开始入坑的',
+    createdAt: new Date('2024-06-14T16:00:00'),
+    parentId: 'comment-002',
+    replyToUserId: 'user-011',
+    replyToUsername: '节奏小白',
   },
   {
     id: 'comment-003',
@@ -72,6 +175,64 @@ const mockComments: Comment[] = [
     content: '震动序列的设计很有层次感，从弱到强的渐变非常自然。期待作者更多作品！',
     createdAt: new Date('2024-06-13T09:15:00'),
   },
+  {
+    id: 'comment-004',
+    chartId: 'chart-001',
+    userId: 'user-013',
+    user: {
+      id: 'user-013',
+      username: '已注销用户',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=deleted',
+      bio: '',
+      experience: 0,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '',
+    createdAt: new Date('2024-06-12T08:00:00'),
+    deleted: true,
+  },
+  {
+    id: 'comment-004-reply-1',
+    chartId: 'chart-001',
+    userId: 'user-010',
+    user: {
+      id: 'user-010',
+      username: '极光追梦人',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=dreamer',
+      bio: '',
+      experience: 5000,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '之前这条评论说了什么？可惜被删了',
+    createdAt: new Date('2024-06-12T09:00:00'),
+    parentId: 'comment-004',
+    replyToUserId: 'user-013',
+    replyToUsername: '已注销用户',
+  },
+  {
+    id: 'comment-004-reply-2',
+    chartId: 'chart-001',
+    userId: 'user-011',
+    user: {
+      id: 'user-011',
+      username: '节奏小白',
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=newbie',
+      bio: '',
+      experience: 2000,
+      badges: [],
+      settings: { vibrationIntensity: 0.8, brightness: 1, colorTheme: '', sensitivity: 0.5, particleDensity: 1 },
+      createdAt: new Date(),
+    },
+    content: '好像是说作者可以改进的地方',
+    createdAt: new Date('2024-06-12T10:00:00'),
+    parentId: 'comment-004',
+    replyToUserId: 'user-010',
+    replyToUsername: '极光追梦人',
+  },
 ];
 
 export default function ChartDetailPage() {
@@ -82,8 +243,32 @@ export default function ChartDetailPage() {
   const [commentText, setCommentText] = useState('');
   const [comments, setComments] = useState<Comment[]>(mockComments);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
 
   const isFavorite = currentChart ? favorites.includes(currentChart.id) : false;
+
+  const topLevelComments = comments.filter((c) => !c.parentId);
+  const getReplies = useCallback(
+    (parentId: string) =>
+      comments
+        .filter((c) => c.parentId === parentId)
+        .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+    [comments],
+  );
+
+  const toggleExpandReplies = (parentId: string) => {
+    setExpandedReplies((prev) => {
+      const next = new Set(prev);
+      if (next.has(parentId)) {
+        next.delete(parentId);
+      } else {
+        next.add(parentId);
+      }
+      return next;
+    });
+  };
 
   const handlePlay = () => {
     triggerVibration([30, 50, 30]);
@@ -140,6 +325,37 @@ export default function ChartDetailPage() {
     setComments([newComment, ...comments]);
     setCommentText('');
   };
+
+  const handleSubmitReply = (parentId: string, replyToUserId: string, replyToUsername: string) => {
+    if (!replyText.trim() || !user) return;
+    triggerVibration(15);
+    const newReply: Comment = {
+      id: `comment-${Date.now()}`,
+      chartId: currentChart?.id || '',
+      userId: user.id,
+      user,
+      content: replyText,
+      createdAt: new Date(),
+      parentId,
+      replyToUserId,
+      replyToUsername,
+    };
+    setComments([...comments, newReply]);
+    setReplyText('');
+    setReplyingTo(null);
+    const replies = comments.filter((c) => c.parentId === parentId);
+    if (replies.length >= 3) {
+      setExpandedReplies((prev) => new Set(prev).add(parentId));
+    }
+  };
+
+  const handleDeleteComment = (commentId: string) => {
+    setComments((prev) =>
+      prev.map((c) => (c.id === commentId ? { ...c, deleted: true, content: '' } : c)),
+    );
+  };
+
+  const parentCommentCount = topLevelComments.filter((c) => !c.deleted).length;
 
   if (!currentChart) {
     return (
@@ -296,7 +512,7 @@ export default function ChartDetailPage() {
           <h3 className="font-display font-bold text-xl text-moon-white mb-6 flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-neon-cyan" />
             玩家评论
-            <span className="text-sm text-moon-dim font-normal">({comments.length})</span>
+            <span className="text-sm text-moon-dim font-normal">({parentCommentCount})</span>
           </h3>
 
           {user && (
@@ -338,53 +554,244 @@ export default function ChartDetailPage() {
           )}
 
           <div className="space-y-4">
-            {comments.map((comment, index) => (
-              <motion.div
-                key={comment.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="p-4 rounded-xl bg-white/[0.03] border border-white/5"
-              >
-                <div className="flex gap-3">
-                  <img
-                    src={comment.user.avatar}
-                    alt={comment.user.username}
-                    className="w-10 h-10 rounded-full border border-white/10 shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-display font-semibold text-moon-white hover:text-neon-cyan transition-colors cursor-pointer">
-                        {comment.user.username}
-                      </span>
-                      <span className="text-xs text-moon-dim">
-                        {new Date(comment.createdAt).toLocaleString('zh-CN', {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
+            {topLevelComments.map((comment, index) => {
+              const replies = getReplies(comment.id);
+              const isExpanded = expandedReplies.has(comment.id);
+              const visibleReplies = isExpanded ? replies : replies.slice(0, 3);
+              const hiddenCount = replies.length - 3;
+              const isDeleted = comment.deleted;
+
+              if (isDeleted && replies.length === 0) return null;
+
+              return (
+                <motion.div
+                  key={comment.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="p-4 rounded-xl bg-white/[0.03] border border-white/5"
+                >
+                  <div className="flex gap-3">
+                    <img
+                      src={comment.user.avatar}
+                      alt={comment.user.username}
+                      className="w-10 h-10 rounded-full border border-white/10 shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      {isDeleted ? (
+                        <div className="py-2 px-3 rounded-lg bg-white/[0.02] border border-white/5 border-dashed">
+                          <p className="text-moon-dim/50 text-sm italic">原评论已删除</p>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-display font-semibold text-moon-white hover:text-neon-cyan transition-colors cursor-pointer">
+                              {comment.user.username}
+                            </span>
+                            <span className="text-xs text-moon-dim">
+                              {new Date(comment.createdAt).toLocaleString('zh-CN', {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </span>
+                          </div>
+                          <p className="text-moon-dim leading-relaxed">{comment.content}</p>
+                          <div className="mt-3 flex items-center gap-4">
+                            <motion.button
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              onClick={() => triggerVibration(10)}
+                              className="flex items-center gap-1.5 text-xs text-moon-dim hover:text-neon-pink transition-colors"
+                            >
+                              <ThumbsUp className="w-3.5 h-3.5" />
+                              有帮助
+                            </motion.button>
+                            <button
+                              onClick={() => {
+                                setReplyingTo(replyingTo === comment.id ? null : comment.id);
+                                setReplyText('');
+                              }}
+                              className={cn(
+                                'flex items-center gap-1.5 text-xs transition-colors',
+                                replyingTo === comment.id
+                                  ? 'text-neon-cyan'
+                                  : 'text-moon-dim hover:text-neon-cyan',
+                              )}
+                            >
+                              <CornerDownRight className="w-3.5 h-3.5" />
+                              回复
+                            </button>
+                            {user && user.id === comment.userId && (
+                              <button
+                                onClick={() => handleDeleteComment(comment.id)}
+                                className="flex items-center gap-1.5 text-xs text-moon-dim hover:text-red-400 transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                删除
+                              </button>
+                            )}
+                          </div>
+                        </>
+                      )}
+
+                  {replies.length > 0 && (
+                    <div className="mt-3 ml-2 pl-3 border-l-2 border-white/10 space-y-0">
+                      {!isExpanded && hiddenCount > 0 && (
+                        <button
+                          onClick={() => toggleExpandReplies(comment.id)}
+                          className="w-full flex items-center gap-1.5 py-2 px-3 text-xs text-neon-cyan/70 hover:text-neon-cyan transition-colors rounded-lg hover:bg-neon-cyan/5"
+                        >
+                          <ChevronDown className="w-3.5 h-3.5" />
+                          展开 {replies.length} 条回复
+                        </button>
+                      )}
+
+                      <AnimatePresence>
+                        {visibleReplies.map((reply) => (
+                          <motion.div
+                            key={reply.id}
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="py-2.5 px-3 rounded-lg hover:bg-white/[0.02] transition-colors"
+                          >
+                            <div className="flex gap-2.5">
+                              <img
+                                src={reply.user.avatar}
+                                alt={reply.user.username}
+                                className="w-7 h-7 rounded-full border border-white/10 shrink-0 mt-0.5"
+                              />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className="font-display font-semibold text-sm text-moon-white hover:text-neon-cyan transition-colors cursor-pointer">
+                                    {reply.user.username}
+                                  </span>
+                                  {reply.replyToUsername && (
+                                    <>
+                                      <span className="text-moon-dim/40 text-xs">回复</span>
+                                      <span className="font-display text-sm text-neon-cyan/70">
+                                        {reply.replyToUsername}
+                                      </span>
+                                    </>
+                                  )}
+                                  <span className="text-[10px] text-moon-dim/50 ml-auto">
+                                    {new Date(reply.createdAt).toLocaleString('zh-CN', {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })}
+                                  </span>
+                                </div>
+                                <p className="text-moon-dim text-sm leading-relaxed">{reply.content}</p>
+                                <div className="mt-1.5 flex items-center gap-3">
+                                  <button
+                                    onClick={() => triggerVibration(10)}
+                                    className="flex items-center gap-1 text-[10px] text-moon-dim/60 hover:text-neon-pink transition-colors"
+                                  >
+                                    <ThumbsUp className="w-3 h-3" />
+                                    有帮助
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      setReplyingTo(replyingTo === comment.id ? null : comment.id);
+                                      setReplyText('');
+                                    }}
+                                    className="flex items-center gap-1 text-[10px] text-moon-dim/60 hover:text-neon-cyan transition-colors"
+                                  >
+                                    <CornerDownRight className="w-3 h-3" />
+                                    回复
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
+
+                      {isExpanded && hiddenCount > 0 && (
+                        <button
+                          onClick={() => toggleExpandReplies(comment.id)}
+                          className="w-full flex items-center gap-1.5 py-2 px-3 text-xs text-moon-dim/50 hover:text-moon-dim transition-colors rounded-lg hover:bg-white/[0.02]"
+                        >
+                          <ChevronUp className="w-3.5 h-3.5" />
+                          收起回复
+                        </button>
+                      )}
                     </div>
-                    <p className="text-moon-dim leading-relaxed">{comment.content}</p>
-                    <div className="mt-3 flex items-center gap-4">
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => triggerVibration(10)}
-                        className="flex items-center gap-1.5 text-xs text-moon-dim hover:text-neon-pink transition-colors"
+                  )}
+
+                  <AnimatePresence>
+                    {replyingTo === comment.id && user && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="mt-3 ml-2 pl-3 border-l-2 border-neon-cyan/30"
                       >
-                        <ThumbsUp className="w-3.5 h-3.5" />
-                        有帮助
-                      </motion.button>
-                      <button className="text-xs text-moon-dim hover:text-neon-cyan transition-colors">
-                        回复
-                      </button>
+                        <div className="flex gap-2.5 py-2">
+                          <img
+                            src={user.avatar}
+                            alt={user.username}
+                            className="w-7 h-7 rounded-full border border-white/10 shrink-0 mt-1"
+                          />
+                          <div className="flex-1 space-y-2">
+                            <div className="flex items-center gap-1.5 text-xs text-neon-cyan/60 mb-1">
+                              <CornerDownRight className="w-3 h-3" />
+                              回复 {isDeleted ? '原评论' : comment.user.username}
+                            </div>
+                            <textarea
+                              value={replyText}
+                              onChange={(e) => setReplyText(e.target.value)}
+                              placeholder={`回复 ${isDeleted ? '' : comment.user.username}...`}
+                              rows={2}
+                              autoFocus
+                              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-moon-white text-sm placeholder-moon-dim/50 resize-none focus:outline-none focus:border-neon-cyan/50 transition-all"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button
+                                onClick={() => {
+                                  setReplyingTo(null);
+                                  setReplyText('');
+                                }}
+                                className="px-3 py-1.5 text-xs text-moon-dim hover:text-moon-white transition-colors rounded-lg hover:bg-white/5"
+                              >
+                                取消
+                              </button>
+                              <motion.button
+                                whileHover={{ scale: 1.03 }}
+                                whileTap={{ scale: 0.97 }}
+                                onClick={() =>
+                                  handleSubmitReply(
+                                    comment.id,
+                                    comment.userId,
+                                    isDeleted ? '原评论' : comment.user.username,
+                                  )
+                                }
+                                disabled={!replyText.trim()}
+                                className={cn(
+                                  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-display font-semibold transition-all',
+                                  replyText.trim()
+                                    ? 'bg-neon-cyan/15 border border-neon-cyan/50 text-neon-cyan hover:bg-neon-cyan/25'
+                                    : 'bg-white/5 border border-white/10 text-moon-dim/50 cursor-not-allowed',
+                                )}
+                              >
+                                <Send className="w-3 h-3" />
+                                发送
+                              </motion.button>
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         </motion.div>
       </div>
